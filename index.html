@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔋 Battery Big Offer 2026 — Live Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#eef2f7;--white:#fff;--card:#fff;
+  --navy:#0f2d52;--blue:#1a56a0;--blue2:#2563eb;--blue-lt:#dbeafe;
+  --green:#15803d;--green-lt:#dcfce7;--green2:#22c55e;
+  --amber:#b45309;--amber-lt:#fef3c7;--amber2:#f59e0b;
+  --red:#b91c1c;--red-lt:#fee2e2;--red2:#ef4444;
+  --purple:#7c3aed;--purple-lt:#ede9fe;
+  --text:#1e293b;--muted:#64748b;--border:#d1d9e6;
+  --shadow:0 1px 4px rgba(15,45,82,.10),0 4px 16px rgba(15,45,82,.06);
+  --font:'Segoe UI','Noto Sans Thai',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  color:#fff;padding:0 24px;
+  display:flex;align-items:stretch;justify-content:space-between;
+  box-shadow:0 2px 12px rgba(15,45,82,.25);
+}
+.header-brand{display:flex;align-items:center;gap:14px;padding:12px 0}
+.header-logo{width:40px;height:40px;background:#fff2;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.header-title{font-size:17px;font-weight:700;line-height:1.2}
+.header-sub{font-size:11px;opacity:.7;margin-top:2px}
+.header-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0}
+
+/* AM FILTER */
+.am-filter-wrap{display:flex;align-items:center;gap:6px}
+.am-label{font-size:11px;color:rgba(255,255,255,.7);white-space:nowrap}
+.am-select{
+  background:#ffffff22;border:1px solid #ffffff44;border-radius:8px;
+  color:#fff;font-family:var(--font);font-size:12px;font-weight:600;
+  padding:5px 10px;cursor:pointer;outline:none;
+  transition:.2s;
+}
+.am-select:focus{border-color:#ffffff99}
+.am-select option{background:var(--navy);color:#fff}
+
+.mode-badge{
+  padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;
+  border:1px solid #ffffff33;
+}
+.mode-live{background:#22c55e33;color:#86efac}
+.mode-mock{background:#f59e0b33;color:#fcd34d}
+.status-row{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot-green{background:#22c55e;box-shadow:0 0 6px #22c55e;animation:pulse 2s infinite}
+.dot-amber{background:#f59e0b}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.timer{font-size:12px;font-weight:700;color:#93c5fd;letter-spacing:.5px;background:#ffffff15;border-radius:6px;padding:4px 10px}
+.btn{padding:6px 14px;border-radius:8px;border:none;cursor:pointer;font-family:var(--font);font-size:12px;font-weight:600;transition:.18s}
+.btn-white{background:#fff;color:var(--navy)}
+.btn-white:hover{background:#dbeafe;transform:translateY(-1px)}
+.btn-outline{background:transparent;color:#fff;border:1px solid #ffffff55}
+.btn-outline:hover{background:#ffffff15}
+
+/* BODY */
+.body-wrap{display:flex;gap:16px;padding:16px;align-items:flex-start}
+/* LEFT KPI COLUMN */
+.kpi-col{flex:0 0 210px;display:flex;flex-direction:column;gap:10px}
+.kpi-card{
+  background:var(--card);border-radius:12px;box-shadow:var(--shadow);
+  padding:14px 16px;border:1px solid var(--border);
+  display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;
+}
+.kpi-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:12px 0 0 12px}
+.kpi-blue::before{background:var(--blue2)}
+.kpi-green::before{background:var(--green2)}
+.kpi-amber::before{background:var(--amber2)}
+.kpi-purple::before{background:var(--purple)}
+.kpi-red::before{background:var(--red2)}
+.kpi-top{display:flex;justify-content:space-between;align-items:flex-start}
+.kpi-info .kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.kpi-info .kpi-val{font-size:22px;font-weight:800;line-height:1;color:var(--text)}
+.kpi-icon-box{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ic-blue{background:var(--blue-lt)}
+.ic-green{background:var(--green-lt)}
+.ic-amber{background:var(--amber-lt)}
+.ic-purple{background:var(--purple-lt)}
+.ic-red{background:#fee2e2}
+.kpi-sparkline{margin-top:2px}
+.kpi-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+.kpi-sub-text{font-size:11px;color:var(--muted)}
+.kpi-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+.tag-up{background:var(--green-lt);color:var(--green)}
+.tag-dn{background:var(--red-lt);color:var(--red)}
+.tag-na{background:#f1f5f9;color:var(--muted)}
+
+/* MAIN CONTENT */
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+
+/* CARDS */
+.card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--border);padding:16px;overflow:hidden}
+.card-title{font-size:13px;font-weight:700;color:var(--navy);border-bottom:2px solid var(--blue-lt);padding-bottom:8px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.card-title span{background:var(--blue2);color:#fff;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-wide{display:grid;grid-template-columns:3fr 2fr;gap:14px}
+@media(max-width:900px){.body-wrap{flex-direction:column}.kpi-col{flex:none;display:grid;grid-template-columns:repeat(3,1fr)}.grid-2,.grid-3,.grid-wide{grid-template-columns:1fr}}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl thead th{background:#f8fafc;color:var(--muted);text-align:left;padding:7px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1}
+.tbl thead th.r{text-align:right}
+.tbl td{padding:7px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.tbl td.r{text-align:right;font-weight:600}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f8faff}
+.tbl-wrap{max-height:340px;overflow-y:auto}
+.tbl-wrap::-webkit-scrollbar{width:4px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:#d1d9e6;border-radius:4px}
+
+/* RANK BADGE */
+.rank{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:700;flex-shrink:0}
+.r1{background:#fef3c7;color:#92400e}
+.r2{background:#f1f5f9;color:#475569}
+.r3{background:#fde8d8;color:#92400e}
+.rn{background:#f8fafc;color:#94a3b8;font-size:10px}
+
+/* PROGRESS */
+.prog-row{margin-bottom:9px}
+.prog-hd{display:flex;justify-content:space-between;margin-bottom:3px;font-size:12px}
+.prog-name{font-weight:600;color:var(--text);max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog-vals{color:var(--muted)}
+.prog-bar{height:7px;background:#e2e8f0;border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .5s}
+.pf-g{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.pf-b{background:linear-gradient(90deg,#3b82f6,#1d4ed8)}
+.pf-a{background:linear-gradient(90deg,#f59e0b,#d97706)}
+.pf-r{background:linear-gradient(90deg,#ef4444,#dc2626)}
+
+/* BADGE */
+.badge{display:inline-block;padding:1px 7px;border-radius:20px;font-size:10px;font-weight:700}
+.bg{background:var(--green-lt);color:var(--green)}
+.bb{background:var(--blue-lt);color:var(--blue2)}
+.ba{background:var(--amber-lt);color:var(--amber)}
+.br{background:var(--red-lt);color:var(--red)}
+
+/* DAILY SUMMARY ROW */
+.day-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.day-box{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px 10px;text-align:center}
+.day-box.today{border-color:var(--blue2);background:var(--blue-lt)}
+.day-hd{font-size:11px;color:var(--muted);margin-bottom:2px}
+.day-name{font-size:12px;font-weight:700;margin-bottom:6px}
+.day-cnt{font-size:26px;font-weight:800;color:var(--blue2);line-height:1}
+.day-rev{font-size:11px;color:var(--green);margin-top:3px}
+.day-bar{height:4px;background:#e2e8f0;border-radius:2px;margin-top:8px;overflow:hidden}
+.day-bar-fill{height:100%;background:var(--blue2);border-radius:2px}
+
+/* INSIGHT */
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:4px}
+.ins-card{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.ins-head{display:flex;align-items:center;gap:7px;font-weight:700;font-size:12px;margin-bottom:6px}
+.ins-body{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* AM TABLE */
+.am-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.am-card{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px}
+.am-name{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.am-stat{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.am-stat .lbl{color:var(--muted)}
+
+/* CHART */
+.chart-h260{position:relative;height:260px}
+.chart-h300{position:relative;height:300px}
+.chart-h220{position:relative;height:220px}
+
+/* LAST UPDATED */
+.last-bar{background:#fff;border-top:1px solid var(--border);padding:8px 24px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
+
+/* LOADING OVERLAY */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.loading-overlay.show{display:flex}
+.spinner{width:40px;height:40px;border:4px solid #dbeafe;border-top-color:var(--blue2);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MOCK WATERMARK */
+.mock-watermark{position:fixed;bottom:12px;right:16px;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:5px 12px;font-size:11px;color:#92400e;font-weight:600;z-index:50;display:flex;align-items:center;gap:6px}
+
+/* EXPAND BUTTON */
+.btn-expand{
+  margin-left:auto;background:var(--blue-lt);color:var(--blue2);
+  border:1px solid #bfdbfe;border-radius:6px;padding:3px 10px;
+  cursor:pointer;font-size:11px;font-weight:700;font-family:var(--font);
+  display:inline-flex;align-items:center;gap:4px;transition:.15s;flex-shrink:0;
+}
+.btn-expand:hover{background:var(--blue2);color:#fff;border-color:var(--blue2)}
+.btn-setup{
+  background:#f59e0b;color:#fff;border:none;border-radius:6px;
+  padding:3px 10px;cursor:pointer;font-size:11px;font-weight:700;
+  font-family:var(--font);display:inline-flex;align-items:center;gap:4px;transition:.15s;
+}
+.btn-setup:hover{background:#d97706}
+
+/* POPUP OVERLAY */
+.popup-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(15,45,82,.65);backdrop-filter:blur(5px);
+  z-index:3000;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;
+}
+.popup-overlay.show{display:flex}
+.popup-box{
+  background:#fff;border-radius:16px;width:100%;max-width:1140px;
+  display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.35);
+  margin:auto;overflow:hidden;
+}
+.popup-header{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  color:#fff;padding:16px 20px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.popup-title{font-size:15px;font-weight:700;flex:1;min-width:200px}
+.popup-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.popup-search{
+  background:#ffffff20;border:1px solid #ffffff44;border-radius:8px;
+  color:#fff;padding:7px 12px;font-family:var(--font);font-size:12px;
+  outline:none;width:200px;
+}
+.popup-search::placeholder{color:rgba(255,255,255,.45)}
+.popup-search:focus{border-color:#93c5fd;background:#ffffff30}
+.popup-filter-sel{
+  background:#ffffff20;border:1px solid #ffffff44;border-radius:8px;
+  color:#fff;padding:7px 10px;font-family:var(--font);font-size:12px;outline:none;cursor:pointer;
+}
+.popup-filter-sel option{background:var(--navy)}
+.btn-csv{background:#22c55e;color:#fff;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:12px;font-weight:700;font-family:var(--font);display:flex;align-items:center;gap:5px}
+.btn-csv:hover{background:#16a34a}
+.btn-popup-close{
+  background:#ffffff20;color:#fff;border:1px solid #ffffff44;border-radius:8px;
+  padding:6px 13px;cursor:pointer;font-size:18px;font-family:var(--font);line-height:1;
+  transition:.15s;
+}
+.btn-popup-close:hover{background:#ef444488}
+.popup-stat-row{width:100%;display:flex;gap:16px;flex-wrap:wrap;padding:4px 0 0}
+.popup-stat{font-size:11px;color:rgba(255,255,255,.75)}
+.popup-stat strong{color:#fff}
+.popup-body{max-height:72vh;overflow-y:auto;padding:0}
+.popup-body::-webkit-scrollbar{width:5px}
+.popup-body::-webkit-scrollbar-thumb{background:#d1d9e6;border-radius:4px}
+.ptbl{width:100%;border-collapse:collapse;font-size:12px}
+.ptbl thead th{
+  background:#f1f5f9;color:var(--muted);text-align:left;
+  padding:9px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.3px;
+  border-bottom:2px solid var(--border);position:sticky;top:0;z-index:1;
+  cursor:pointer;user-select:none;white-space:nowrap;
+}
+.ptbl thead th:hover{background:#dbeafe;color:var(--navy)}
+.ptbl thead th.sorted-asc::after{content:' ▲';font-size:9px;color:var(--blue2)}
+.ptbl thead th.sorted-desc::after{content:' ▼';font-size:9px;color:var(--blue2)}
+.ptbl thead th.r{text-align:right}
+.ptbl td{padding:8px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.ptbl td.r{text-align:right;font-weight:600}
+.ptbl tr:hover td{background:#eff6ff}
+.ptbl-no{padding:36px;text-align:center;color:var(--muted);font-size:13px}
+
+/* SETUP GUIDE POPUP */
+.setup-box{
+  background:#fff;border-radius:16px;width:100%;max-width:780px;
+  display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.35);
+  margin:auto;overflow:hidden;
+}
+.setup-body{padding:24px 28px;max-height:80vh;overflow-y:auto}
+.setup-body::-webkit-scrollbar{width:5px}
+.setup-body::-webkit-scrollbar-thumb{background:#d1d9e6;border-radius:4px}
+.setup-step{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.setup-step .step-no{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:var(--blue2);color:#fff;border-radius:50%;font-size:11px;font-weight:700;flex-shrink:0;margin-right:8px}
+.setup-step .step-title{font-weight:700;color:var(--navy);font-size:13px}
+.setup-step .step-body{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.7;padding-left:32px}
+.code-block{background:#1e293b;color:#e2e8f0;border-radius:8px;padding:12px 14px;font-size:11px;font-family:monospace;margin-top:8px;overflow-x:auto;line-height:1.7;white-space:pre}
+.highlight-blue{color:#93c5fd}
+.highlight-green{color:#86efac}
+.highlight-amber{color:#fcd34d}
+.branch-id-tbl{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.branch-id-tbl th{background:#f1f5f9;padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);color:var(--muted);text-transform:uppercase;font-size:10px}
+.branch-id-tbl td{padding:5px 10px;border-bottom:1px solid #f1f5f9}
+.branch-id-tbl tr:hover td{background:#f0f7ff}
+.copy-btn{background:var(--blue-lt);color:var(--blue2);border:1px solid #bfdbfe;border-radius:5px;padding:2px 8px;cursor:pointer;font-size:10px;font-weight:700;font-family:var(--font)}
+.copy-btn:hover{background:var(--blue2);color:#fff}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-brand">
+    <div class="header-logo">🔋</div>
+    <div>
+      <div class="header-title">Battery Big Offer 2026 — Live Dashboard</div>
+      <div class="header-sub">โปรโมชั่น 2–6 เมษายน 2569 &nbsp;|&nbsp; iCare &amp; APP Studio7 &nbsp;|&nbsp; <span id="hdrBranches">42</span> สาขา</div>
+    </div>
+  </div>
+  <div class="header-controls">
+    <!-- AM FILTER -->
+    <div class="am-filter-wrap">
+      <span class="am-label">👤 AM :</span>
+      <select class="am-select" id="amFilter" onchange="onAMChange()">
+        <option value="">ทั้งหมด</option>
+        <option value="ติณณภพ">ติณณภพ</option>
+        <option value="ทนงศักดิ์">ทนงศักดิ์</option>
+        <option value="พีรพรรณ">พีรพรรณ</option>
+        <option value="จันทนา">จันทนา</option>
+        <option value="เชษฐา">เชษฐา</option>
+        <option value="โตมร">โตมร</option>
+      </select>
+    </div>
+    <span class="mode-badge mode-mock" id="modeBadge">📊 MOCK DATA</span>
+    <div class="status-row">
+      <span class="dot dot-amber" id="statusDot"></span>
+      <span style="font-size:11px;color:rgba(255,255,255,.7)" id="statusText">Mock Mode</span>
+    </div>
+    <div class="timer" id="timerBox">⏱ 05:00</div>
+    <button class="btn btn-white" onclick="manualRefresh()">↻ Refresh Now</button>
+    <button class="btn-setup" onclick="openSetupGuide()">⚙️ ตั้งค่า Sheet IDs</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div style="color:var(--navy);font-weight:600">กำลังโหลดข้อมูล...</div>
+</div>
+
+<!-- BODY -->
+<div class="body-wrap">
+
+  <!-- LEFT: KPI CARDS -->
+  <div class="kpi-col">
+
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-top">
+        <div class="kpi-info">
+          <div class="kpi-label">ยอดจองรวม (5 วัน)</div>
+          <div class="kpi-val" id="k1Val">—</div>
+        </div>
+        <div class="kpi-icon-box ic-blue">📋</div>
+      </div>
+      <div class="kpi-sparkline"><canvas id="spark1" height="36"></canvas></div>
+      <div class="kpi-bottom">
+        <div class="kpi-sub-text" id="k1Sub">รวมทุกสาขา</div>
+        <span class="kpi-tag tag-na" id="k1Tag">—</span>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-green">
+      <div class="kpi-top">
+        <div class="kpi-info">
+          <div class="kpi-label">รายได้รวม (฿)</div>
+          <div class="kpi-val" id="k2Val">—</div>
+        </div>
+        <div class="kpi-icon-box ic-green">💰</div>
+      </div>
+      <div class="kpi-sparkline"><canvas id="spark2" height="36"></canvas></div>
+      <div class="kpi-bottom">
+        <div class="kpi-sub-text" id="k2Sub">ราคา Battery รวม</div>
+        <span class="kpi-tag tag-na" id="k2Tag">—</span>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-amber">
+      <div class="kpi-top">
+        <div class="kpi-info">
+          <div class="kpi-label">Target Attainment</div>
+          <div class="kpi-val" id="k3Val">—</div>
+        </div>
+        <div class="kpi-icon-box ic-amber">🎯</div>
+      </div>
+      <div class="kpi-sparkline"><canvas id="spark3" height="36"></canvas></div>
+      <div class="kpi-bottom">
+        <div class="kpi-sub-text" id="k3Sub">เทียบ Target</div>
+        <span class="kpi-tag tag-na" id="k3Tag">—</span>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-top">
+        <div class="kpi-info">
+          <div class="kpi-label">สาขาที่มีข้อมูล</div>
+          <div class="kpi-val" id="k4Val">—</div>
+        </div>
+        <div class="kpi-icon-box ic-purple">🏪</div>
+      </div>
+      <div class="kpi-sparkline"><canvas id="spark4" height="36"></canvas></div>
+      <div class="kpi-bottom">
+        <div class="kpi-sub-text" id="k4Sub">จากทั้งหมด 42</div>
+        <span class="kpi-tag tag-na" id="k4Tag">—</span>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-red">
+      <div class="kpi-top">
+        <div class="kpi-info">
+          <div class="kpi-label">เฉลี่ย/สาขา</div>
+          <div class="kpi-val" id="k5Val">—</div>
+        </div>
+        <div class="kpi-icon-box ic-red">📊</div>
+      </div>
+      <div class="kpi-sparkline"><canvas id="spark5" height="36"></canvas></div>
+      <div class="kpi-bottom">
+        <div class="kpi-sub-text" id="k5Sub">ใบจองต่อสาขา</div>
+        <span class="kpi-tag tag-na" id="k5Tag">—</span>
+      </div>
+    </div>
+
+  </div><!-- /kpi-col -->
+
+  <!-- MAIN CONTENT -->
+  <div class="main-col">
+
+    <!-- ROW 1: Branch ranking + Model donut -->
+    <div class="grid-wide">
+      <div class="card">
+        <div class="card-title">🏆 ยอดจองรายสาขา — เรียงสูง → ต่ำ <span id="branchRankCount"></span></div>
+        <div class="chart-h260"><canvas id="branchRankChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📱 สัดส่วนรุ่น iPhone</div>
+        <div class="chart-h260"><canvas id="modelDonut"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ROW 2: Target progress + Model table -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🎯 ยอดจอง vs Target รายสาขา <span id="targetTitle"></span></div>
+        <div class="tbl-wrap" id="targetSection"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📱 รุ่น iPhone ที่จองมากสุด <button class="btn-expand" onclick="openPopup('model')">⛶ ขยายดูทั้งหมด</button></div>
+        <div class="tbl-wrap"><table class="tbl" id="modelTable">
+          <thead><tr><th>#</th><th>รุ่น</th><th class="r">จอง</th><th class="r">%</th><th class="r">ราคา avg (฿)</th></tr></thead>
+          <tbody id="modelTbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ROW 3: Daily summary -->
+    <div class="card">
+      <div class="card-title">📅 ยอดจองรายวัน — 2–6 เมษายน 2569</div>
+      <div class="day-strip" id="dailyStrip"></div>
+      <div style="margin-top:14px" class="chart-h220"><canvas id="dailyChart"></canvas></div>
+    </div>
+
+    <!-- ROW 4: AM Performance + Revenue table -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">👥 Performance รายสาขา (รายได้) <button class="btn-expand" onclick="openPopup('revenue')">⛶ ขยายดูทั้งหมด</button></div>
+        <div class="tbl-wrap"><table class="tbl" id="revTable">
+          <thead><tr><th>#</th><th>สาขา</th><th>AM</th><th class="r">จอง</th><th class="r">รายได้ (฿)</th><th class="r">Avg/ใบ</th></tr></thead>
+          <tbody id="revTbody"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-title">👥 Summary รายทีม AM</div>
+        <div class="am-grid" id="amGrid"></div>
+      </div>
+    </div>
+
+    <!-- ROW 5: Management Insights -->
+    <div class="card">
+      <div class="card-title">💡 Management Insights <span style="background:#f59e0b;color:#fff;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700">Auto-analyze</span></div>
+      <div class="insight-grid" id="insightGrid"></div>
+    </div>
+
+  </div><!-- /main-col -->
+</div><!-- /body-wrap -->
+
+<!-- LAST BAR -->
+<div class="last-bar">
+  <span id="lastUpdated">อัปเดตล่าสุด: —</span>
+  <span>iCare Battery Big Offer 2026 &nbsp;|&nbsp; Dashboard v2.0</span>
+</div>
+
+<!-- MOCK WATERMARK -->
+<div class="mock-watermark" id="mockWatermark">⚠️ MOCK DATA — Preview Mode</div>
+
+<!-- ============================================================ -->
+<!--  POPUP: iPhone Model                                         -->
+<!-- ============================================================ -->
+<div class="popup-overlay" id="popupModel" onclick="closePopupOnBg(event,'popupModel')">
+  <div class="popup-box">
+    <div class="popup-header">
+      <div class="popup-title">📱 รุ่น iPhone ที่จองทั้งหมด — ครบทุกรุ่น</div>
+      <div class="popup-controls">
+        <input class="popup-search" id="modelSearch" placeholder="🔍 ค้นหารุ่น..." oninput="filterModelPopup()">
+        <button class="btn-csv" onclick="exportCSV('model')">⬇ Export CSV</button>
+        <button class="btn-popup-close" onclick="closePopup('popupModel')">✕</button>
+      </div>
+      <div class="popup-stat-row">
+        <span class="popup-stat">รุ่นทั้งหมด: <strong id="pmTotalModels">—</strong> รุ่น</span>
+        <span class="popup-stat">ยอดรวม: <strong id="pmTotalCount">—</strong> ใบ</span>
+        <span class="popup-stat">Revenue รวม: <strong id="pmTotalRev">—</strong></span>
+        <span class="popup-stat" style="margin-left:auto;color:rgba(255,255,255,.5);font-size:10px">คลิก Header เพื่อ Sort</span>
+      </div>
+    </div>
+    <div class="popup-body">
+      <table class="ptbl" id="modelPopupTbl">
+        <thead>
+          <tr>
+            <th style="width:36px">#</th>
+            <th onclick="sortModelPopup('name')" id="mth-name">รุ่น iPhone</th>
+            <th class="r" onclick="sortModelPopup('count')" id="mth-count">จอง (ใบ)</th>
+            <th class="r" onclick="sortModelPopup('pct')" id="mth-pct">สัดส่วน %</th>
+            <th class="r" onclick="sortModelPopup('revenue')" id="mth-revenue">Revenue (฿)</th>
+            <th class="r" onclick="sortModelPopup('price')" id="mth-price">ราคา avg (฿)</th>
+          </tr>
+        </thead>
+        <tbody id="modelPopupBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  POPUP: Revenue / Branch Performance                        -->
+<!-- ============================================================ -->
+<div class="popup-overlay" id="popupRevenue" onclick="closePopupOnBg(event,'popupRevenue')">
+  <div class="popup-box">
+    <div class="popup-header">
+      <div class="popup-title">👥 Performance รายสาขา — ครบทุกสาขา</div>
+      <div class="popup-controls">
+        <input class="popup-search" id="revSearch" placeholder="🔍 ค้นหาสาขา / AM..." oninput="filterRevPopup()">
+        <select class="popup-filter-sel" id="revAMFilter" onchange="filterRevPopup()">
+          <option value="">ทุก AM</option>
+          <option value="ติณณภพ">ติณณภพ</option>
+          <option value="ทนงศักดิ์">ทนงศักดิ์</option>
+          <option value="พีรพรรณ">พีรพรรณ</option>
+          <option value="จันทนา">จันทนา</option>
+          <option value="เชษฐา">เชษฐา</option>
+          <option value="โตมร">โตมร</option>
+        </select>
+        <button class="btn-csv" onclick="exportCSV('revenue')">⬇ Export CSV</button>
+        <button class="btn-popup-close" onclick="closePopup('popupRevenue')">✕</button>
+      </div>
+      <div class="popup-stat-row">
+        <span class="popup-stat">สาขาทั้งหมด: <strong id="prTotalBranches">—</strong> สาขา</span>
+        <span class="popup-stat">ยอดรวม: <strong id="prTotalCount">—</strong> ใบ</span>
+        <span class="popup-stat">Revenue รวม: <strong id="prTotalRev">—</strong></span>
+        <span class="popup-stat">Target รวม: <strong id="prTotalTarget">—</strong></span>
+        <span class="popup-stat">Attainment: <strong id="prAttain">—</strong></span>
+        <span class="popup-stat" style="margin-left:auto;color:rgba(255,255,255,.5);font-size:10px">คลิก Header เพื่อ Sort</span>
+      </div>
+    </div>
+    <div class="popup-body">
+      <table class="ptbl" id="revPopupTbl">
+        <thead>
+          <tr>
+            <th style="width:36px">#</th>
+            <th onclick="sortRevPopup('short')" id="rth-short">สาขา (Short)</th>
+            <th onclick="sortRevPopup('name')" id="rth-name">ชื่อสาขาเต็ม</th>
+            <th onclick="sortRevPopup('am')" id="rth-am">AM</th>
+            <th class="r" onclick="sortRevPopup('count')" id="rth-count">จอง</th>
+            <th class="r" onclick="sortRevPopup('target')" id="rth-target">Target</th>
+            <th class="r" onclick="sortRevPopup('attain')" id="rth-attain">Attainment %</th>
+            <th class="r" onclick="sortRevPopup('revenue')" id="rth-revenue">Revenue (฿)</th>
+            <th class="r" onclick="sortRevPopup('avg')" id="rth-avg">Avg/ใบ (฿)</th>
+          </tr>
+        </thead>
+        <tbody id="revPopupBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  POPUP: Sheet ID Setup Guide                                 -->
+<!-- ============================================================ -->
+<div class="popup-overlay" id="popupSetup" onclick="closePopupOnBg(event,'popupSetup')">
+  <div class="setup-box">
+    <div class="popup-header">
+      <div class="popup-title">⚙️ วิธีตั้งค่า Google Sheet IDs — 42 สาขา</div>
+      <button class="btn-popup-close" onclick="closePopup('popupSetup')">✕</button>
+    </div>
+    <div class="setup-body" id="setupGuideBody">
+      <!-- injected by JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+//  BRANCH CONFIG  (ใส่ sheetId ของแต่ละสาขา)
+// ================================================================
+const BRANCH_CONFIG = [
+  {id:227, short:"Paradise Park",   name:"iCare Paradise Park Srinakarin", target:700,  am:"เชษฐา" ,sheetId:"14eIVSJlpmZC8uRa8vod9LyLDcOI3pbuzHpZgNC3gHZQ"},
+  {id:602, short:"Mkt Village HH",  name:"iCare Market Village Huahin",    target:230,  am:"จันทนา",sheetId:"1xoqiPB1PYitjZCMONt33jpkNpVsg514bpwCrcXkzxWI"},
+  {id:603, short:"Phitsanulok",     name:"iCare Central Phitsanulok",      target:300,  am:"ทนงศักดิ์",sheetId:"14E2ZBg_DoSblVsH1l8hNZm0W-g9RPPA4YfglOAzPH30"},
+  {id:606, short:"CM Airport",      name:"iCare Central CM Airport",       target:500,  am:"ทนงศักดิ์",sheetId:"1TJ8BVnoLYpvVU2wMNMoDAPKYIEGf576yHyqETNqiuto"},
+  {id:614, short:"Mall Bangkapi",   name:"iCare The Mall Bangkapi",        target:550,  am:"โตมร",sheetId:"1Y2A5IYxhAloFbGWkjN9gLyiaPSLfOM5nFMHiLwAQLJ0"},
+  {id:615, short:"Future Rangsit",  name:"iCare Future Rangsit",           target:1000, am:"โตมร",sheetId:"1al0CkjhfjKrhMGnUv9hvwxcRWSzT5a3Ls9q81BumEXo"},
+  {id:616, short:"Robinson SBR",    name:"iCare Robinson Suphanburi",      target:250,  am:"เชษฐา",sheetId:"1AbQ_IM8HXZqQc297O7XtHLFh1dqqo2nZW2d-7lzPeig"},
+  {id:617, short:"Central Udon",    name:"iCare Central Udon",             target:440,  am:"เชษฐา",sheetId:"181YKHt72xbhhwLA67r9JTzkDvj9adOo-Pe0abtF8lN8"},
+  {id:628, short:"Khonkaen",        name:"iCare Central Khonkaen",         target:400,  am:"พีรพรรณ",sheetId:"1rQ3x-DAm3HOQZH1_tlTQjAAIhUWDJEV8O03wEowU8DI"},
+  {id:630, short:"Mall Korat",      name:"iCare The Mall Korat",           target:390,  am:"จันทนา",sheetId:"1GY95Cn2GHPulxTW1hv0a-wpeuLwujZtZIDdl46py3gc"},
+  {id:638, short:"Chonburi",        name:"iCare Central Chonburi",         target:900,  am:"เชษฐา",sheetId:"1iUvU2NfqGUHb1oFE-umttEu8X-bVcDUT1_J9zfIxcBM"},
+  {id:641, short:"Droppoint",       name:"iCare Droppoint Center",         target:70,   am:"จันทนา",sheetId:"1Hht4hXy1SCOmaxnxoSS6F0ggPtEJpxJehhqEbcZe8n0"},
+  {id:658, short:"Westgate",        name:"iCare Central Westgate",         target:600,  am:"จันทนา",sheetId:"1fPRgGTtpIR10rMmwYjYCFCZ-bMFqX9sPeBTahBQWaKM"},
+  {id:678, short:"Rama2",           name:"iCare Central Rama2",            target:800,  am:"ติณณภพ",sheetId:"1aeE-Aqz7CGH3lMH-Dx2B9ErOPsF_fdY9cafXyCjPzwA"},
+  {id:688, short:"Suratthani",      name:"iCare Central Suratthani",       target:350,  am:"ติณณภพ",sheetId:"1hTQKvJqHXiq75kzjCKM_zU1ofjXJFiQaMEEgg-T4z5c"},
+  {id:711, short:"Salaya",          name:"iCare Central Salaya",           target:300,  am:"โตมร",sheetId:"16X8OPqlsVWqKToF0qCCIUN7n0HmYyv6E8oqR806BMhU"},
+  {id:718, short:"Mall Bangkae",    name:"iCare The Mall Bangkae",         target:550,  am:"พีรพรรณ",sheetId:"1OM03MYNYTHS9wM3kg9CHXY3YXW7sFy-BijM-OWwY6U0"},
+  {id:721, short:"Pattaya",         name:"iCare Central Pattaya",          target:385,  am:"เชษฐา",sheetId:"1U-HBV9AvFH07ooO20jCs1TgPzR3Qbnf79pHZXjlLqqA"},
+  {id:731, short:"Big C NKS",       name:"iCare Big C Nakhonsawan",        target:200,  am:"ทนงศักดิ์",sheetId:"1Nx_PIP5Qq2P6IXwlKylS2MHsZ0g9ZknQzmkGARmExNE"},
+  {id:739, short:"Robinson SRB",    name:"iCare Robinson Saraburi",        target:370,  am:"โตมร",sheetId:"1EgXgf2Wl9fm5MoFQex4K6UsyF2FUNENtJjp1C_S-Atc"},
+  {id:769, short:"Mega Bangna",     name:"iCare Mega Bangna",              target:700,  am:"ทนงศักดิ์",sheetId:"1zPKPETSi4RtnYsPVPrRVMFGCDprLrFX5NsCg_UZY27I"},
+  {id:897, short:"Maya CM",         name:"iCare Maya Chiangmai",           target:450,  am:"ทนงศักดิ์",sheetId:"1Oy5J_ttg-GGw7wCDY0yGpthtmniRwAojFyRX_LfQZfA"},
+  {id:1118,short:"East Ville",      name:"iCare Central East Ville",       target:520,  am:"พีรพรรณ",sheetId:"1-UQfO3KeRfw3obE7yYyFOEE-TFBwNX_y2buPJjVAcYk"},
+  {id:1561,short:"Ayutthaya",       name:"iCare Central Ayutthaya",        target:450,  am:"พีรพรรณ",sheetId:"1QsxUiSRFhdr2wi0oZaFcNgmlRD7MV2pBZOMC8LCNYDM"},
+  {id:1625,short:"Robinson CCO",    name:"iCare Robinson Chachoengsao",    target:350,  am:"พีรพรรณ",sheetId:"19QIsZxmBkOoP85QFfIm96zctJxkTh3sA_iD1a00ZeCM"},
+  {id:1704,short:"Pinklao",         name:"iCare Central Pinklao",          target:500,  am:"ติณณภพ",sheetId:"1XkZ6N7SilxjNpMuv8IkqDzdA1peXGrv48GOYOm121-k"},
+  {id:1786,short:"S7 Phitsanulok", name:"APP Studio7 @Phitsanulok",       target:150,  am:"ทนงศักดิ์",sheetId:"1HHZ-xX6BXMKxbKyq-f1xFRb37a7g6507YjBGcOcz8uk"},
+  {id:1989,short:"S7 Future",       name:"APP Studio7 @Future Rangsit",    target:350,  am:"โตมร",sheetId:"1H5n6m0ZxbsqmOxQCWczjwUJAJiuPAjK9OXLul90MCjU"},
+  {id:2303,short:"S7 Ladprao",      name:"APP Studio7 @Central Ladprao",   target:1000, am:"ติณณภพ",sheetId:"125yJ8fbeHu2-9ICYRFh2DYES7bdywvjv5oKH7oHVOd4"},
+  {id:2304,short:"S7 Pattaya",      name:"APP Studio7 @Central Pattaya",   target:150,  am:"เชษฐา",sheetId:"1xVxjmRQVu5mm7Y1ptoR9Q-TH2NDiY8a4QbLGyOkNLNc"},
+  {id:2305,short:"S7 CM Festival",  name:"APP Studio7 @CM Festival",       target:350,  am:"ทนงศักดิ์",sheetId:"1phmZLY6eQWwAxU3zK62G6_bDACxuCq3mvmSB8xcwQKw"},
+  {id:2306,short:"S7 Pinklao",      name:"APP Studio7 @Central Pinklao",   target:300,  am:"ติณณภพ",sheetId:"1asaSutHlkIEQ_c_ytuPPFfB0f4LMvRF04Hne0vOM-1U"},
+  {id:2307,short:"S7 Westgate",     name:"APP Studio7 @Central Westgate",  target:350,  am:"จันทนา",sheetId:"1DwIA_OVRowixzXyGOXbGnMUHnE0t2GYyr5_UCUJgTBs"},
+  {id:2352,short:"S7 Mall Bangkae", name:"APP Studio7 @Mall Bangkae",      target:250,  am:"พีรพรรณ",sheetId:"1tDSdtLe6VtsLVXfXDUEPYIPsbLt_bU9hP_B842wvUbw"},
+  {id:2353,short:"S7 Mall Bangkapi",name:"APP Studio7 @Mall Bangkapi",     target:180,  am:"โตมร",sheetId:"1CyYGgNUc5yCnaSVrotNHjXmqCOgoXl5unWdtLhuLvnk"},
+  {id:2547,short:"S7 Emquartier",   name:"APP Studio7 @Emquartier",        target:365,  am:"พีรพรรณ",sheetId:"1ST5zxx0Aw1D_KnLalPRSPGYWWDXODeHGeh1nzxjCHVk"},
+  {id:2548,short:"S7 Emsphere",     name:"APP Studio7 @Emsphere",          target:300,  am:"พีรพรรณ",sheetId:"1npWLwRPKXb8jjBAE29uHtfEHAHRL58hDkant-bpNPw8"},
+  {id:2559,short:"S7 Salaya",       name:"APP Studio7 @Central Salaya",    target:150,  am:"โตมร",sheetId:"12PB_dFq4IovyDeYSFRiDFr54GwQXWh4ZvJNXbKbZzfA"},
+  {id:2573,short:"Hatyai",          name:"iCare Central Hatyai",           target:500,  am:"ติณณภพ",sheetId:"1o2a4U8VbLRg_c8aUR0iW03jc-DEP5oHD8z02dJeF-dc"},
+  {id:2774,short:"S7 Phuket",       name:"APP Studio7 @Central Phuket",    target:300,  am:"ติณณภพ",sheetId:""},
+  {id:2789,short:"S7 Dusit",        name:"APP Studio7 @Dusit Central Park",target:220,  am:"ทนงศักดิ์",sheetId:"11SfYSkdIB4giXeBNM42qhl5oZtMxlEoArgLGxwONTEo"},
+  {id:2811,short:"S7 Mega Bangna",  name:"APP Studio7 @Mega Bangna",       target:400,  am:"ทนงศักดิ์",sheetId:"1QwSlM4eOvYjBWuiGp06hgaQ_CbXRWFcuKHGPxMyzBQw"},
+  // Sheet IDs (fill in below):
+].map(b => ({...b, sheetId:""}));
+
+// ================================================================
+//  PROMO DAYS
+// ================================================================
+const PROMO = [
+  {d:2,label:"พฤ 2 เม.ย.",short:"2 เม.ย."},
+  {d:3,label:"ศ 3 เม.ย.", short:"3 เม.ย."},
+  {d:4,label:"ส 4 เม.ย.", short:"4 เม.ย."},
+  {d:5,label:"อา 5 เม.ย.",short:"5 เม.ย."},
+  {d:6,label:"จ 6 เม.ย.", short:"6 เม.ย."},
+];
+
+// ================================================================
+//  MOCK DATA GENERATOR (deterministic)
+// ================================================================
+const MODELS = [
+  {name:"iPhone 13",          price:990,  w:22},
+  {name:"iPhone 12 / 12 Pro", price:890,  w:19},
+  {name:"iPhone 14",          price:1090, w:14},
+  {name:"iPhone 15",          price:1390, w:11},
+  {name:"iPhone 13 mini",     price:890,  w:8},
+  {name:"iPhone 13 Pro",      price:1090, w:7},
+  {name:"iPhone 14 Pro",      price:1390, w:6},
+  {name:"iPhone 12 mini",     price:790,  w:5},
+  {name:"iPhone 15 Pro",      price:1790, w:4},
+  {name:"iPhone SE (3rd)",    price:790,  w:3},
+  {name:"iPhone 16",          price:1590, w:1},
+];
+const MODEL_TOTAL_W = MODELS.reduce((s,m)=>s+m.w,0);
+
+function seededRand(seed){
+  let x = Math.sin(seed+1)*10000;
+  return x-Math.floor(x);
+}
+
+function generateMockData(){
+  return BRANCH_CONFIG.map((b,bi) => {
+    // Generate daily counts
+    const dailyCounts = PROMO.map((p,pi) => {
+      const r = seededRand(b.id * 37 + p.d * 13 + pi);
+      const factor = 0.45 + r * 0.75; // 45%-120% of target/5
+      return Math.max(1, Math.round((b.target/5) * factor));
+    });
+    const totalCount = dailyCounts.reduce((s,v)=>s+v,0);
+
+    // Distribute models based on weights + branch seed
+    const modelMap = {};
+    let remaining = totalCount;
+    MODELS.forEach((m,mi) => {
+      if(mi === MODELS.length-1){
+        modelMap[m.name] = Math.max(0, remaining);
+      } else {
+        const frac = m.w / MODEL_TOTAL_W;
+        const noise = seededRand(b.id + mi*7) * 0.4 - 0.2;
+        const cnt = Math.max(0, Math.round(totalCount * (frac + frac*noise)));
+        modelMap[m.name] = cnt;
+        remaining -= cnt;
+      }
+    });
+
+    // Revenue = sum of model counts * price
+    const revenue = MODELS.reduce((s,m) => s + (modelMap[m.name]||0)*m.price, 0);
+
+    return {branch:b, count:totalCount, revenue, dailyCounts, modelMap};
+  });
+}
+
+// ================================================================
+//  CHART INSTANCES
+// ================================================================
+const CI = {};
+function destroyChart(key){ if(CI[key]){ CI[key].destroy(); delete CI[key]; } }
+
+// Sparkline helper
+function makeSparkline(canvasId, data, color){
+  destroyChart(canvasId);
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  CI[canvasId] = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels: data.map((_,i)=>i),
+      datasets:[{data, borderColor:color, borderWidth:2, pointRadius:0, fill:true,
+        backgroundColor: ctx.canvas.getContext ? undefined : 'transparent',
+        tension:.4}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:false,
+      plugins:{legend:{display:false},tooltip:{enabled:false}},
+      scales:{x:{display:false},y:{display:false}}
+    }
+  });
+}
+
+// ================================================================
+//  STATE
+// ================================================================
+let allData = [];         // full mock/live data
+let usingMock = true;
+let selectedAM = "";
+let countdownVal = 300;
+let cTimer = null;
+let sparkData = {};       // store for sparklines
+
+// ================================================================
+//  FILTER BY AM
+// ================================================================
+function filterByAM(data, am){
+  if(!am) return data;
+  return data.filter(d => d.branch.am === am);
+}
+
+// ================================================================
+//  MAIN RENDER
+// ================================================================
+function renderAll(data){
+  const filtered = filterByAM(data, selectedAM);
+
+  // Aggregates
+  let totalCount=0, totalRev=0, totalTarget=0;
+  const modelMap={}, dailyCount={2:0,3:0,4:0,5:0,6:0}, dailyRev={2:0,3:0,4:0,5:0,6:0};
+  const amMap={};
+
+  const summaries = filtered.map(({branch, count, revenue, dailyCounts, modelMap:mm}) => {
+    totalCount  += count;
+    totalRev    += revenue;
+    totalTarget += branch.target;
+
+    // per model
+    Object.entries(mm).forEach(([model,cnt])=>{ modelMap[model]=(modelMap[model]||0)+cnt; });
+
+    // per day
+    PROMO.forEach((p,i)=>{
+      dailyCount[p.d] += dailyCounts[i]||0;
+      dailyRev[p.d]   += Math.round(revenue * (dailyCounts[i]||0) / (count||1));
+    });
+
+    // per AM
+    const am = branch.am||'ไม่ระบุ';
+    if(!amMap[am]) amMap[am]={count:0,revenue:0,target:0,branches:0};
+    amMap[am].count+=count; amMap[am].revenue+=revenue;
+    amMap[am].target+=branch.target; amMap[am].branches+=1;
+
+    return {branch, count, revenue, dailyCounts};
+  }).sort((a,b)=>b.count-a.count);
+
+  const attain = totalTarget>0 ? (totalCount/totalTarget*100) : 0;
+  const dailyArr = PROMO.map(p=>dailyCount[p.d]);
+
+  // KPI
+  document.getElementById('k1Val').textContent = totalCount.toLocaleString();
+  document.getElementById('k1Sub').textContent = `${filtered.length} สาขา`;
+  document.getElementById('k1Tag').textContent = attain.toFixed(1)+'%';
+  document.getElementById('k1Tag').className = 'kpi-tag '+(attain>=80?'tag-up':attain>=50?'tag-na':'tag-dn');
+
+  document.getElementById('k2Val').textContent = '฿'+fmt(totalRev);
+  document.getElementById('k2Sub').textContent = 'ราคา Battery รวม';
+  const avgPrice = totalCount>0 ? Math.round(totalRev/totalCount) : 0;
+  document.getElementById('k2Tag').textContent = `avg ฿${avgPrice.toLocaleString()}`;
+  document.getElementById('k2Tag').className = 'kpi-tag tag-na';
+
+  document.getElementById('k3Val').textContent = attain.toFixed(1)+'%';
+  document.getElementById('k3Sub').textContent = `Target: ${totalTarget.toLocaleString()}`;
+  document.getElementById('k3Tag').textContent = attain>=100?'✓ Hit':'Tracking';
+  document.getElementById('k3Tag').className = 'kpi-tag '+(attain>=80?'tag-up':attain>=50?'tag-na':'tag-dn');
+
+  document.getElementById('k4Val').textContent = filtered.length;
+  document.getElementById('k4Sub').textContent = selectedAM ? `ทีม ${selectedAM}` : 'ทุก AM';
+  document.getElementById('k4Tag').textContent = `${BRANCH_CONFIG.length} สาขา`;
+  document.getElementById('k4Tag').className = 'kpi-tag tag-na';
+
+  const avgPerBranch = filtered.length>0 ? Math.round(totalCount/filtered.length) : 0;
+  document.getElementById('k5Val').textContent = avgPerBranch.toLocaleString();
+  document.getElementById('k5Sub').textContent = 'ใบจองต่อสาขา';
+  document.getElementById('k5Tag').textContent = 'avg';
+  document.getElementById('k5Tag').className = 'kpi-tag tag-na';
+
+  // Sparklines
+  makeSparkline('spark1', dailyArr, '#2563eb');
+  makeSparkline('spark2', PROMO.map(p=>dailyRev[p.d]), '#16a34a');
+  makeSparkline('spark3', dailyArr.map((v,i,a)=>{const cum=a.slice(0,i+1).reduce((s,x)=>s+x,0); return totalTarget>0?(cum/totalTarget*100):0}), '#d97706');
+  makeSparkline('spark4', [filtered.length], '#7c3aed');
+  makeSparkline('spark5', dailyArr.map(v=>filtered.length>0?Math.round(v/filtered.length):0), '#ef4444');
+
+  renderBranchChart(summaries);
+  renderModelDonut(modelMap);
+  renderTargetSection(summaries);
+  renderModelTable(modelMap);
+  renderDailySection(dailyCount, dailyRev, dailyArr);
+  renderRevTable(summaries);
+  renderAMGrid(amMap);
+  renderInsights(summaries, modelMap, dailyCount, totalCount, totalRev, attain);
+
+  document.getElementById('lastUpdated').textContent = 'อัปเดตล่าสุด: '+new Date().toLocaleString('th-TH');
+}
+
+// ================================================================
+//  BRANCH HORIZONTAL BAR CHART (Top 20)
+// ================================================================
+function renderBranchChart(summaries){
+  destroyChart('branchRankChart');
+  const top = summaries.slice(0,20);
+  document.getElementById('branchRankCount').textContent = `Top ${Math.min(summaries.length,20)}`;
+  const ctx = document.getElementById('branchRankChart').getContext('2d');
+  CI['branchRankChart'] = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: top.map(s=>s.branch.short),
+      datasets:[
+        {label:'ยอดจอง',data:top.map(s=>s.count),backgroundColor:'#3b82f6cc',borderRadius:4,borderSkipped:false},
+        {label:'Target', data:top.map(s=>s.branch.target),backgroundColor:'#e2e8f0',borderColor:'#94a3b8',borderWidth:1,borderRadius:4,borderSkipped:false}
+      ]
+    },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{labels:{color:'#475569',font:{size:11}},position:'top'},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw.toLocaleString()} ใบ`}}
+      },
+      scales:{
+        x:{ticks:{color:'#94a3b8',font:{size:10}},grid:{color:'#f1f5f9'}},
+        y:{ticks:{color:'#334155',font:{size:10}},grid:{display:false}}
+      }
+    }
+  });
+}
+
+// ================================================================
+//  MODEL DONUT
+// ================================================================
+const CHART_COLORS = ['#2563eb','#16a34a','#d97706','#7c3aed','#dc2626','#0891b2','#db2777','#65a30d','#ea580c','#6366f1','#0d9488'];
+function renderModelDonut(modelMap){
+  destroyChart('modelDonut');
+  const sorted = Object.entries(modelMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const ctx = document.getElementById('modelDonut').getContext('2d');
+  CI['modelDonut'] = new Chart(ctx, {
+    type:'doughnut',
+    data:{
+      labels: sorted.map(([n])=>n.replace(/^iPhone\s*/i,'')),
+      datasets:[{data:sorted.map(([,v])=>v), backgroundColor:CHART_COLORS, borderWidth:2, borderColor:'#fff'}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'right',labels:{color:'#475569',font:{size:10},padding:8,boxWidth:12}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.raw.toLocaleString()} ใบ (${(ctx.raw/Object.values(modelMap).reduce((s,v)=>s+v,0)*100).toFixed(1)}%)`}}
+      },
+      cutout:'62%'
+    }
+  });
+}
+
+// ================================================================
+//  TARGET SECTION (progress bars)
+// ================================================================
+function renderTargetSection(summaries){
+  const sorted = [...summaries].sort((a,b)=>(b.count/b.branch.target)-(a.count/a.branch.target));
+  let html = '';
+  sorted.forEach(s => {
+    const pct = s.branch.target>0 ? s.count/s.branch.target*100 : 0;
+    const cls = pct>=100?'pf-g':pct>=80?'pf-b':pct>=50?'pf-a':'pf-r';
+    const bdg = pct>=100?'bg':pct>=80?'bb':pct>=50?'ba':'br';
+    html += `<div class="prog-row">
+      <div class="prog-hd">
+        <span class="prog-name" title="${s.branch.name}">${s.branch.short}</span>
+        <span class="prog-vals">
+          <strong>${s.count.toLocaleString()}</strong><span style="color:#cbd5e1"> / ${s.branch.target.toLocaleString()}</span>
+          <span class="badge ${bdg}" style="margin-left:4px">${pct.toFixed(0)}%</span>
+        </span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+    </div>`;
+  });
+  document.getElementById('targetSection').innerHTML = html;
+  document.getElementById('targetTitle').textContent = selectedAM ? `ทีม ${selectedAM}` : 'ทุกสาขา';
+}
+
+// ================================================================
+//  MODEL TABLE
+// ================================================================
+function renderModelTable(modelMap){
+  const sorted = Object.entries(modelMap).sort((a,b)=>b[1]-a[1]);
+  const total  = sorted.reduce((s,[,v])=>s+v,0);
+  let html = '';
+  sorted.slice(0,12).forEach(([model,cnt],i) => {
+    const pct = total>0 ? (cnt/total*100).toFixed(1) : 0;
+    const mInfo = MODELS.find(m=>m.name===model);
+    const price = mInfo ? mInfo.price.toLocaleString() : '—';
+    const rkCls = i===0?'r1':i===1?'r2':i===2?'r3':'rn';
+    html += `<tr>
+      <td><span class="rank ${rkCls}">${i+1}</span></td>
+      <td style="font-weight:${i<3?700:400}">${model}</td>
+      <td class="r" style="font-weight:700;color:#2563eb">${cnt.toLocaleString()}</td>
+      <td class="r"><span style="color:#64748b">${pct}%</span></td>
+      <td class="r" style="color:#16a34a">฿${price}</td>
+    </tr>`;
+  });
+  document.getElementById('modelTbody').innerHTML = html;
+}
+
+// ================================================================
+//  DAILY SECTION
+// ================================================================
+function renderDailySection(dailyCount, dailyRev, dailyArr){
+  const max = Math.max(...dailyArr, 1);
+  const now = new Date();
+  const todayD = now.getFullYear()===2026&&now.getMonth()===3 ? now.getDate() : -1;
+  let html='';
+  PROMO.forEach(p => {
+    const cnt = dailyCount[p.d]||0;
+    const rev = dailyRev[p.d]||0;
+    const barW = Math.round(cnt/max*100);
+    const isToday = p.d===todayD;
+    html += `<div class="day-box${isToday?' today':''}">
+      <div class="day-hd">${p.label}</div>
+      ${isToday?'<div style="font-size:10px;color:#1d4ed8;font-weight:700;margin-bottom:2px">▶ วันนี้</div>':''}
+      <div class="day-cnt">${cnt.toLocaleString()}</div>
+      <div class="day-rev">฿${rev.toLocaleString()}</div>
+      <div class="day-bar"><div class="day-bar-fill" style="width:${barW}%"></div></div>
+    </div>`;
+  });
+  document.getElementById('dailyStrip').innerHTML = html;
+
+  // Daily chart
+  destroyChart('dailyChart');
+  const ctx = document.getElementById('dailyChart').getContext('2d');
+  CI['dailyChart'] = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: PROMO.map(p=>p.short),
+      datasets:[{
+        label:'ยอดจอง',
+        data: PROMO.map(p=>dailyCount[p.d]||0),
+        backgroundColor: PROMO.map(p=>p.d===todayD?'#d97706':'#3b82f6cc'),
+        borderRadius:6
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.raw.toLocaleString()} ใบ / ฿${(dailyRev[PROMO[ctx.dataIndex].d]||0).toLocaleString()}`}}
+      },
+      scales:{
+        x:{ticks:{color:'#475569'},grid:{display:false}},
+        y:{ticks:{color:'#94a3b8'},grid:{color:'#f1f5f9'}}
+      }
+    }
+  });
+}
+
+// ================================================================
+//  REVENUE TABLE
+// ================================================================
+function renderRevTable(summaries){
+  const sorted = [...summaries].sort((a,b)=>b.revenue-a.revenue);
+  let html='';
+  sorted.slice(0,15).forEach((s,i) => {
+    const avg = s.count>0 ? Math.round(s.revenue/s.count) : 0;
+    html += `<tr>
+      <td style="color:#94a3b8;font-size:11px">${i+1}</td>
+      <td style="font-weight:${i<3?700:400}">${s.branch.short}</td>
+      <td style="font-size:11px;color:#64748b">${s.branch.am||'—'}</td>
+      <td class="r">${s.count.toLocaleString()}</td>
+      <td class="r" style="color:#15803d;font-weight:700">฿${s.revenue.toLocaleString()}</td>
+      <td class="r" style="color:#64748b">฿${avg.toLocaleString()}</td>
+    </tr>`;
+  });
+  document.getElementById('revTbody').innerHTML = html;
+}
+
+// ================================================================
+//  AM GRID
+// ================================================================
+function renderAMGrid(amMap){
+  const sorted = Object.entries(amMap)
+    .filter(([am])=>am!=='ไม่ระบุ')
+    .sort((a,b)=>b[1].count-a[1].count);
+  let html='';
+  sorted.forEach(([am,stat]) => {
+    const att = stat.target>0 ? (stat.count/stat.target*100).toFixed(1) : '—';
+    const cls = parseFloat(att)>=80?'bg':parseFloat(att)>=50?'bb':'br';
+    html += `<div class="am-card">
+      <div class="am-name">👤 ${am}</div>
+      <div class="am-stat"><span class="lbl">สาขาในทีม</span><strong>${stat.branches} สาขา</strong></div>
+      <div class="am-stat"><span class="lbl">ยอดจองรวม</span><strong>${stat.count.toLocaleString()} ใบ</strong></div>
+      <div class="am-stat"><span class="lbl">รายได้รวม</span><strong style="color:#15803d">฿${fmt(stat.revenue)}</strong></div>
+      <div class="am-stat"><span class="lbl">Target</span><strong>${stat.target.toLocaleString()}</strong></div>
+      <div style="margin-top:6px">
+        <div class="prog-bar"><div class="prog-fill pf-b" style="width:${Math.min(parseFloat(att)||0,100)}%"></div></div>
+        <div style="text-align:right;margin-top:3px"><span class="badge ${cls}">${att}%</span></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('amGrid').innerHTML = html || '<div style="color:var(--muted);padding:12px">ไม่มีข้อมูล AM</div>';
+}
+
+// ================================================================
+//  MANAGEMENT INSIGHTS
+// ================================================================
+function renderInsights(summaries, modelMap, dailyCount, totalCount, totalRev, attain){
+  const insights=[];
+
+  // Stock risk
+  const topModels = Object.entries(modelMap).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  insights.push({
+    icon:'⚠️',color:'#d97706',title:'รุ่นที่ต้องเตรียมสต็อก Battery',
+    body:`รุ่นที่มียอดจองสูงสุด: <strong>${topModels.map(([m,c])=>`${m.replace(/^iPhone\s*/i,'')} (${c.toLocaleString()})`).join(', ')}</strong><br>แนะนำตรวจสอบinventory ว่ายอดจองไม่ Over week slot `
+  });
+
+  // Peak day
+  const peakEntry = PROMO.map(p=>({p,c:dailyCount[p.d]||0})).sort((a,b)=>b.c-a.c)[0];
+  insights.push({
+    icon:'👥',color:'#2563eb',title:`กำลังคน — Peak Day: ${peakEntry.p.label}`,
+    body:`วันนี้มียอดจองสูงสุดถึง <strong>${peakEntry.c.toLocaleString()} ใบ</strong><br>แนะนำเพิ่ม Technician และ Front Staff เพื่อลด Wait Time หรือปรุงflow การทำงาน`
+  });
+
+  // Behind branches
+  const behind = summaries.filter(s=>s.branch.target>0&&(s.count/s.branch.target)<0.5);
+  if(behind.length){
+    insights.push({
+      icon:'🔴',color:'#dc2626',title:`${behind.length} สาขา ยังต่ำกว่า 50% Target`,
+      body:`สาขาที่ต้องติดตาม: <strong>${behind.slice(0,5).map(s=>s.branch.short).join(', ')}${behind.length>5?`+${behind.length-5}`:''}</strong><br>AM ควรติดต่อสาขาประเมินสาเหตุ`
+    });
+  }
+
+  // Top performer
+  const top3 = summaries.slice(0,3);
+  insights.push({
+    icon:'🏆',color:'#15803d',title:'Top Performer สาขา',
+    body:top3.map((s,i)=>`${i+1}. <strong>${s.branch.short}</strong> — ${s.count.toLocaleString()} ใบ (${s.branch.target>0?(s.count/s.branch.target*100).toFixed(0):'—'}% Target)`).join('<br>')
+  });
+
+  // Revenue forecast
+  if(totalRev>0&&attain>0){
+    const proj = Math.round(totalRev/(attain/100));
+    insights.push({
+      icon:'💰',color:'#7c3aed',title:'Revenue Forecast',
+      body:`รายได้จริงปัจจุบัน: <strong style="color:#15803d">฿${totalRev.toLocaleString()}</strong><br>
+           ประมาณการเมื่อ Attainment 100%: <strong>฿${proj.toLocaleString()}</strong><br>
+           Avg ราคา/ใบ: ฿${totalCount>0?Math.round(totalRev/totalCount).toLocaleString():'—'}`
+    });
+  }
+
+  // AM leader
+  document.getElementById('insightGrid').innerHTML = insights.map(ins=>`
+    <div class="ins-card">
+      <div class="ins-head" style="color:${ins.color}">
+        <span style="font-size:17px">${ins.icon}</span> ${ins.title}
+      </div>
+      <div class="ins-body">${ins.body}</div>
+    </div>`).join('');
+}
+
+// ================================================================
+//  HELPERS
+// ================================================================
+function fmt(n){ if(n>=1e6) return (n/1e6).toFixed(2)+'M'; if(n>=1e3) return (n/1e3).toFixed(1)+'K'; return n.toLocaleString(); }
+function onAMChange(){ selectedAM = document.getElementById('amFilter').value; renderAll(allData); }
+
+// ================================================================
+//  APPS SCRIPT URL — วิธีที่ 2 (ถ้าต้องการ Private Sheet)
+//  ใส่ Web App URL หลังจาก Deploy Apps Script แล้ว
+//  ถ้าใส่ URL นี้ → Dashboard จะใช้ Apps Script แทน gviz
+// ================================================================
+const APPS_SCRIPT_URL = ""; // ← วาง Web App URL ที่นี่
+
+// ================================================================
+//  REFRESH LOGIC
+// ================================================================
+const REFRESH_INTERVAL=300, ACTIVE_H_START=10, ACTIVE_H_END=21;
+function isActiveHour(){ const h=new Date().getHours(); return h>=ACTIVE_H_START&&h<ACTIVE_H_END; }
+function updateTimer(){
+  const m=String(Math.floor(countdownVal/60)).padStart(2,'0');
+  const s=String(countdownVal%60).padStart(2,'0');
+  document.getElementById('timerBox').textContent=`⏱ ${m}:${s}`;
+}
+function setStatus(mode, msg){
+  const dot=document.getElementById('statusDot');
+  const txt=document.getElementById('statusText');
+  if(mode==='live'){ dot.className='dot dot-green'; document.getElementById('modeBadge').textContent='🟢 LIVE DATA'; document.getElementById('modeBadge').className='mode-badge mode-live'; document.getElementById('mockWatermark').style.display='none'; }
+  else if(mode==='mock'){ dot.className='dot dot-amber'; document.getElementById('modeBadge').textContent='📊 MOCK DATA'; document.getElementById('modeBadge').className='mode-badge mode-mock'; document.getElementById('mockWatermark').style.display='flex'; }
+  else if(mode==='error'){ dot.className='dot dot-red'; document.getElementById('modeBadge').textContent='❌ ERROR'; document.getElementById('modeBadge').className='mode-badge'; document.getElementById('modeBadge').style.cssText='background:#fee2e2;color:#b91c1c;border-color:#fecaca'; }
+  if(txt) txt.textContent=msg||'';
+}
+function startCountdown(){
+  if(cTimer) clearInterval(cTimer);
+  if(!isActiveHour()){ document.getElementById('timerBox').textContent='💤 นอกเวลา'; return; }
+  countdownVal=REFRESH_INTERVAL; updateTimer();
+  cTimer=setInterval(()=>{ countdownVal--; updateTimer(); if(countdownVal<=0){ clearInterval(cTimer); triggerRefresh(); } },1000);
+}
+async function triggerRefresh(){
+  const hasScript = APPS_SCRIPT_URL && APPS_SCRIPT_URL.trim();
+  const configured = BRANCH_CONFIG.filter(b=>b.sheetId&&b.sheetId.trim());
+
+  // ไม่มีการตั้งค่าเลย → อยู่ใน Mock mode
+  if(!hasScript && configured.length===0){
+    setStatus('mock','Mock Mode — ยังไม่ตั้งค่า Sheet IDs');
+    renderAll(allData);
+    startCountdown();
+    return;
+  }
+
+  document.getElementById('loadingOverlay').classList.add('show');
+  document.getElementById('loadingOverlay').querySelector('div:last-child').textContent=
+    hasScript ? 'กำลังโหลดจาก Apps Script...' : `กำลังโหลด ${configured.length} สาขา...`;
+
+  let live = [];
+  let successCount = 0;
+  let failCount = 0;
+  let errMsg = '';
+
+  try {
+    if(hasScript){
+      // ── MODE A: Apps Script ──────────────────────────────
+      const resp = await fetch(APPS_SCRIPT_URL, {cache:'no-store', redirect:'follow'});
+      if(!resp.ok) throw new Error(`Apps Script HTTP ${resp.status}`);
+      const json = await resp.json();
+      if(json.status !== 'ok') throw new Error(json.message || 'Apps Script error');
+
+      live = json.data.map(d => {
+        const b = BRANCH_CONFIG.find(x=>x.id===d.branchId);
+        if(!b) return null;
+        if(d.error){ failCount++; return null; }
+        successCount++;
+        return { branch:b, count:d.count||0, revenue:d.revenue||0,
+                 dailyCounts:d.dailyCounts||[0,0,0,0,0],
+                 modelMap:d.modelMap||{} };
+      }).filter(Boolean);
+
+    } else {
+      // ── MODE B: Direct gviz (Sheet ต้องเป็น Public) ─────
+      const results = await Promise.allSettled(
+        configured.map(async b=>{
+          const rows = await fetchSheetGviz(b.sheetId);
+          return processLiveRows(b, rows);
+        })
+      );
+      results.forEach((r,i)=>{
+        if(r.status==='fulfilled'){ live.push(r.value); successCount++; }
+        else{ failCount++; console.warn('Branch',configured[i].id,'→',r.reason?.message||r.reason); }
+      });
+    }
+
+    if(live.length > 0){
+      allData = live; usingMock = false;
+      const mode = hasScript ? 'Apps Script' : 'Direct gviz';
+      setStatus('live', `LIVE — ${mode} | โหลดสำเร็จ ${successCount}/${successCount+failCount} สาขา${failCount>0?' ('+failCount+' ล้มเหลว)':''}`);
+      renderAll(allData);
+    } else {
+      // ทุกสาขา fail → แสดง Mock + แจ้งเตือน
+      errMsg = hasScript
+        ? 'Apps Script ตอบกลับ 0 สาขา — ตรวจสอบ Sheet IDs ใน Apps Script'
+        : `gviz: ทุกสาขา fail (${failCount}) — Sheet ต้องตั้งเป็น Public หรือใช้ Apps Script แทน`;
+      setStatus('error', errMsg);
+      console.error('[Dashboard]', errMsg);
+      // ไม่ overwrite allData → คงค่า mock เดิมไว้
+      showFetchErrorBanner(errMsg, hasScript);
+    }
+  } catch(e){
+    errMsg = e.message || e.toString();
+    setStatus('error', 'Error: '+errMsg);
+    console.error('[Dashboard] triggerRefresh error:', errMsg);
+    showFetchErrorBanner(errMsg, hasScript);
+  }
+
+  document.getElementById('loadingOverlay').classList.remove('show');
+  startCountdown();
+}
+function manualRefresh(){ if(cTimer) clearInterval(cTimer); triggerRefresh(); }
+
+// ── ERROR BANNER ──────────────────────────────────────────────
+function showFetchErrorBanner(msg, isAppsScript){
+  let existing = document.getElementById('errBanner');
+  if(existing) existing.remove();
+  const div = document.createElement('div');
+  div.id = 'errBanner';
+  div.style.cssText='position:fixed;top:56px;left:0;right:0;z-index:900;background:#fee2e2;border-bottom:2px solid #fca5a5;padding:10px 24px;display:flex;align-items:center;gap:12px;font-size:12px;color:#7f1d1d;';
+  const fix = isAppsScript
+    ? 'ตรวจสอบ: (1) Sheet IDs ใน Apps Script (2) Web App URL (3) Deploy ถูกต้องหรือไม่'
+    : 'แก้ไขทันที: ใน Google Sheet → Share → Change to "Anyone with the link" → Viewer <b>ทุกสาขา</b> หรือตั้งค่า APPS_SCRIPT_URL แทน';
+  div.innerHTML=`<span style="font-size:16px">⚠️</span><span><b>ไม่สามารถโหลดข้อมูลจริงได้:</b> ${msg} &nbsp;|&nbsp; ${fix}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:16px;color:#7f1d1d">✕</button>`;
+  document.body.appendChild(div);
+}
+
+// ── GVIZ FETCH (Mode B) ───────────────────────────────────────
+async function fetchSheetGviz(sheetId){
+  const url=`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`;
+  const resp=await fetch(url,{cache:'no-store'});
+  if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const text=await resp.text();
+  const json=JSON.parse(text.replace(/^[^{]*/,'').replace(/\);\s*$/,''));
+  if(json.status!=='ok') throw new Error('Sheet not accessible (ยังไม่ได้ตั้ง Public?)');
+  const rawRows=json.table.rows;
+  return rawRows.slice(2).map(row=>{
+    const get=i=>(row.c&&row.c[i])?row.c[i].v:null;
+    const parseDate=v=>{ if(!v) return null; const m=String(v).match(/Date\((\d+),(\d+),(\d+)/); return m?new Date(+m[1],+m[2],+m[3]):null; };
+    return {
+      iPhoneModel:(get(1)||'').toString().trim(),
+      bookingDate: parseDate(get(9))||parseDate(get(0)),
+      price: parseFloat(get(12))||0,
+      count: parseFloat(get(16))||0,
+      completed: parseFloat(get(17))||0,
+    };
+  }).filter(r=>r.iPhoneModel&&!['ทดสอบ','Test'].includes(r.iPhoneModel));
+}
+function processLiveRows(b, rows){
+  const promoRows = rows.filter(r=>{
+    if(!r.bookingDate) return false;
+    return r.bookingDate.getFullYear()===2026&&r.bookingDate.getMonth()===3&&r.bookingDate.getDate()>=2&&r.bookingDate.getDate()<=6;
+  });
+  const dailyCounts = PROMO.map(p=>promoRows.filter(r=>r.bookingDate.getDate()===p.d).reduce((s,r)=>s+(r.count>0?r.count:1),0));
+  const count = promoRows.reduce((s,r)=>s+(r.count>0?r.count:1),0);
+  const revenue = promoRows.reduce((s,r)=>s+(r.price||0),0);
+  const modelMap={};
+  promoRows.forEach(r=>{ modelMap[r.iPhoneModel]=(modelMap[r.iPhoneModel]||0)+(r.count>0?r.count:1); });
+  return {branch:b, count, revenue, dailyCounts, modelMap};
+}
+
+// ================================================================
+//  POPUP STATE
+// ================================================================
+let _modelPopupData   = [];   // [{name, count, pct, revenue, price}]
+let _revPopupData     = [];   // [{branch, count, revenue, attain, avg}]
+let _modelSortCol     = 'count';
+let _modelSortAsc     = false;
+let _revSortCol       = 'count';
+let _revSortAsc       = false;
+
+// ── Open / Close ──────────────────────────────────────────────
+function openPopup(type){
+  if(type==='model'){
+    buildModelPopupData();
+    renderModelPopup();
+    document.getElementById('popupModel').classList.add('show');
+    document.getElementById('modelSearch').value='';
+    document.body.style.overflow='hidden';
+  } else if(type==='revenue'){
+    buildRevPopupData();
+    renderRevPopup();
+    document.getElementById('popupRevenue').classList.add('show');
+    document.getElementById('revSearch').value='';
+    document.getElementById('revAMFilter').value='';
+    document.body.style.overflow='hidden';
+  }
+}
+function closePopup(id){
+  document.getElementById(id).classList.remove('show');
+  document.body.style.overflow='';
+}
+function closePopupOnBg(e,id){
+  if(e.target===document.getElementById(id)) closePopup(id);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ ['popupModel','popupRevenue','popupSetup'].forEach(id=>{ const el=document.getElementById(id); if(el&&el.classList.contains('show')) closePopup(id); }); }});
+
+// ── MODEL POPUP ────────────────────────────────────────────────
+function buildModelPopupData(){
+  const filtered = filterByAM(allData, selectedAM);
+  const modelMap={};
+  filtered.forEach(({modelMap:mm,revenue,count})=>{
+    Object.entries(mm).forEach(([m,c])=>{ modelMap[m]=(modelMap[m]||{count:0,revenue:0}); modelMap[m].count+=c; });
+    // distribute revenue by count ratio
+    const total=Object.values(mm).reduce((s,v)=>s+v,0);
+    if(total>0) Object.entries(mm).forEach(([m,c])=>{ modelMap[m].revenue+=(revenue*(c/total)); });
+  });
+  const totalCount=Object.values(modelMap).reduce((s,v)=>s+v.count,0);
+  _modelPopupData = Object.entries(modelMap).map(([name,{count,revenue}])=>{
+    const mInfo=MODELS.find(m=>m.name===name);
+    return { name, count, pct:totalCount>0?(count/totalCount*100):0,
+             revenue:Math.round(revenue), price:mInfo?mInfo.price:0 };
+  });
+  const totalRev=_modelPopupData.reduce((s,r)=>s+r.revenue,0);
+  document.getElementById('pmTotalModels').textContent=_modelPopupData.length;
+  document.getElementById('pmTotalCount').textContent=totalCount.toLocaleString();
+  document.getElementById('pmTotalRev').textContent='฿'+totalRev.toLocaleString();
+}
+
+function sortModelPopup(col){
+  if(_modelSortCol===col) _modelSortAsc=!_modelSortAsc;
+  else { _modelSortCol=col; _modelSortAsc=col==='name'; }
+  renderModelPopup();
+}
+
+function filterModelPopup(){
+  renderModelPopup();
+}
+
+function renderModelPopup(){
+  const q=(document.getElementById('modelSearch').value||'').toLowerCase().trim();
+  let data=[..._modelPopupData];
+  if(q) data=data.filter(r=>r.name.toLowerCase().includes(q));
+  // sort
+  data.sort((a,b)=>{
+    const av=a[_modelSortCol], bv=b[_modelSortCol];
+    if(typeof av==='string') return _modelSortAsc?av.localeCompare(bv):bv.localeCompare(av);
+    return _modelSortAsc?av-bv:bv-av;
+  });
+  // update header sort indicators
+  ['name','count','pct','revenue','price'].forEach(c=>{
+    const th=document.getElementById('mth-'+c);
+    if(!th) return;
+    th.className=(c==='count'||c==='pct'||c==='revenue'||c==='price')?'r':'';
+    if(c===_modelSortCol) th.className+=' '+(_modelSortAsc?'sorted-asc':'sorted-desc');
+  });
+  let html='';
+  if(!data.length){ html=`<tr><td colspan="6" class="ptbl-no">ไม่พบรุ่นที่ค้นหา</td></tr>`; }
+  else {
+    const totalC=_modelPopupData.reduce((s,r)=>s+r.count,0);
+    data.forEach((r,i)=>{
+      const bar=totalC>0?Math.round(r.count/Math.max(..._modelPopupData.map(x=>x.count))*80):0;
+      html+=`<tr>
+        <td style="color:#94a3b8">${i+1}</td>
+        <td>
+          <div style="font-weight:${i<3?700:400}">${r.name}</div>
+          <div style="height:4px;background:#e2e8f0;border-radius:2px;margin-top:4px;width:100px;overflow:hidden">
+            <div style="height:100%;width:${bar}%;background:#3b82f6;border-radius:2px"></div>
+          </div>
+        </td>
+        <td class="r" style="font-weight:700;color:#2563eb">${r.count.toLocaleString()}</td>
+        <td class="r">${r.pct.toFixed(1)}%</td>
+        <td class="r" style="color:#15803d">฿${r.revenue.toLocaleString()}</td>
+        <td class="r" style="color:#64748b">฿${r.price.toLocaleString()}</td>
+      </tr>`;
+    });
+    // Footer total row
+    const tot={count:data.reduce((s,r)=>s+r.count,0),revenue:data.reduce((s,r)=>s+r.revenue,0)};
+    const avgPrc=tot.count>0?Math.round(tot.revenue/tot.count):0;
+    html+=`<tr style="background:#f1f5f9;font-weight:700">
+      <td colspan="2" style="color:var(--navy)">รวม (${data.length} รุ่น)</td>
+      <td class="r" style="color:#2563eb">${tot.count.toLocaleString()}</td>
+      <td class="r">${totalC>0?(tot.count/totalC*100).toFixed(1):'100.0'}%</td>
+      <td class="r" style="color:#15803d">฿${tot.revenue.toLocaleString()}</td>
+      <td class="r" style="color:#64748b">฿${avgPrc.toLocaleString()}</td>
+    </tr>`;
+  }
+  document.getElementById('modelPopupBody').innerHTML=html;
+}
+
+// ── REVENUE POPUP ──────────────────────────────────────────────
+function buildRevPopupData(){
+  const filtered=filterByAM(allData, selectedAM);
+  _revPopupData=filtered.map(({branch,count,revenue})=>({
+    branch, count, revenue,
+    attain: branch.target>0?(count/branch.target*100):0,
+    avg: count>0?Math.round(revenue/count):0
+  }));
+  const tc=_revPopupData.reduce((s,r)=>s+r.count,0);
+  const tr=_revPopupData.reduce((s,r)=>s+r.revenue,0);
+  const tt=_revPopupData.reduce((s,r)=>s+r.branch.target,0);
+  document.getElementById('prTotalBranches').textContent=_revPopupData.length;
+  document.getElementById('prTotalCount').textContent=tc.toLocaleString();
+  document.getElementById('prTotalRev').textContent='฿'+tr.toLocaleString();
+  document.getElementById('prTotalTarget').textContent=tt.toLocaleString();
+  document.getElementById('prAttain').textContent=tt>0?(tc/tt*100).toFixed(1)+'%':'—';
+}
+
+function sortRevPopup(col){
+  if(_revSortCol===col) _revSortAsc=!_revSortAsc;
+  else { _revSortCol=col; _revSortAsc=(col==='short'||col==='name'||col==='am'); }
+  renderRevPopup();
+}
+
+function filterRevPopup(){
+  renderRevPopup();
+}
+
+function renderRevPopup(){
+  const q=(document.getElementById('revSearch').value||'').toLowerCase().trim();
+  const amF=document.getElementById('revAMFilter').value;
+  let data=[..._revPopupData];
+  if(q) data=data.filter(r=>r.branch.short.toLowerCase().includes(q)||r.branch.name.toLowerCase().includes(q)||(r.branch.am||'').toLowerCase().includes(q));
+  if(amF) data=data.filter(r=>r.branch.am===amF);
+  data.sort((a,b)=>{
+    let av,bv;
+    if(_revSortCol==='short') {av=a.branch.short;bv=b.branch.short;}
+    else if(_revSortCol==='name'){av=a.branch.name;bv=b.branch.name;}
+    else if(_revSortCol==='am'){av=a.branch.am||'';bv=b.branch.am||'';}
+    else if(_revSortCol==='target'){av=a.branch.target;bv=b.branch.target;}
+    else{av=a[_revSortCol];bv=b[_revSortCol];}
+    if(typeof av==='string') return _revSortAsc?av.localeCompare(bv):bv.localeCompare(av);
+    return _revSortAsc?av-bv:bv-av;
+  });
+  // update sort headers
+  ['short','name','am','count','target','attain','revenue','avg'].forEach(c=>{
+    const th=document.getElementById('rth-'+c);
+    if(!th) return;
+    const isNum=['count','target','attain','revenue','avg'].includes(c);
+    th.className=isNum?'r':'';
+    if(c===_revSortCol) th.className+=' '+(_revSortAsc?'sorted-asc':'sorted-desc');
+  });
+  let html='';
+  if(!data.length){ html=`<tr><td colspan="9" class="ptbl-no">ไม่พบสาขาที่ค้นหา</td></tr>`; }
+  else {
+    data.forEach((r,i)=>{
+      const att=r.attain;
+      const ac=att>=100?'color:#15803d;font-weight:700':att>=80?'color:#2563eb;font-weight:700':att>=50?'color:#b45309':'color:#b91c1c';
+      const bdg=att>=100?'bg':att>=80?'bb':att>=50?'ba':'br';
+      html+=`<tr>
+        <td style="color:#94a3b8">${i+1}</td>
+        <td style="font-weight:${i<3?700:400}">${r.branch.short}</td>
+        <td style="color:#64748b;font-size:11px">${r.branch.name}</td>
+        <td><span style="font-size:11px;background:#f1f5f9;padding:2px 7px;border-radius:20px;color:#475569">${r.branch.am||'—'}</span></td>
+        <td class="r" style="font-weight:700;color:#2563eb">${r.count.toLocaleString()}</td>
+        <td class="r" style="color:#64748b">${r.branch.target.toLocaleString()}</td>
+        <td class="r"><span class="badge ${bdg}">${att.toFixed(1)}%</span></td>
+        <td class="r" style="color:#15803d;font-weight:700">฿${r.revenue.toLocaleString()}</td>
+        <td class="r" style="color:#94a3b8">฿${r.avg.toLocaleString()}</td>
+      </tr>`;
+    });
+    const tc=data.reduce((s,r)=>s+r.count,0);
+    const tr=data.reduce((s,r)=>s+r.revenue,0);
+    const tt=data.reduce((s,r)=>s+r.branch.target,0);
+    html+=`<tr style="background:#dbeafe;font-weight:700">
+      <td colspan="3" style="color:var(--navy)">รวม (${data.length} สาขา)</td>
+      <td></td>
+      <td class="r" style="color:#2563eb">${tc.toLocaleString()}</td>
+      <td class="r">${tt.toLocaleString()}</td>
+      <td class="r">${tt>0?(tc/tt*100).toFixed(1):'—'}%</td>
+      <td class="r" style="color:#15803d">฿${tr.toLocaleString()}</td>
+      <td class="r">฿${tc>0?Math.round(tr/tc).toLocaleString():'—'}</td>
+    </tr>`;
+  }
+  document.getElementById('revPopupBody').innerHTML=html;
+}
+
+// ── CSV EXPORT ─────────────────────────────────────────────────
+function exportCSV(type){
+  let headers, rows, filename;
+  if(type==='model'){
+    headers=['#','รุ่น iPhone','จอง (ใบ)','สัดส่วน %','Revenue (฿)','ราคา avg (฿)'];
+    const data=[..._modelPopupData].sort((a,b)=>b.count-a.count);
+    rows=data.map((r,i)=>[i+1,r.name,r.count,r.pct.toFixed(1),r.revenue,r.price]);
+    filename='iPhone_Model_Booking_Report.csv';
+  } else {
+    headers=['#','สาขา (Short)','ชื่อสาขาเต็ม','AM','จอง','Target','Attainment %','Revenue (฿)','Avg/ใบ (฿)'];
+    const data=[..._revPopupData].sort((a,b)=>b.count-a.count);
+    rows=data.map((r,i)=>[i+1,r.branch.short,r.branch.name,r.branch.am||'—',r.count,r.branch.target,r.attain.toFixed(1),r.revenue,r.avg]);
+    filename='Branch_Performance_Report.csv';
+  }
+  const bom='\uFEFF';
+  const csv=bom+[headers,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=filename; a.click(); URL.revokeObjectURL(a.href);
+}
+
+// ── SETUP GUIDE ────────────────────────────────────────────────
+function openSetupGuide(){
+  document.getElementById('setupGuideBody').innerHTML=buildSetupGuideHTML();
+  document.getElementById('popupSetup').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+
+function buildSetupGuideHTML(){
+  const branchRows=BRANCH_CONFIG.map((b,i)=>`
+    <tr>
+      <td style="color:#94a3b8">${i+1}</td>
+      <td><strong>${b.id}</strong></td>
+      <td>${b.short}</td>
+      <td style="font-size:11px;color:#64748b">${b.name}</td>
+      <td>${b.am||'—'}</td>
+      <td><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:10px;color:#2563eb">${b.sheetId||'<ยังไม่ได้ใส่>'}</code></td>
+    </tr>`).join('');
+  return `
+    <div style="margin-bottom:16px">
+      <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px">📋 สรุปวิธีเชื่อมต่อ Google Sheet 42 สาขา</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.7">Dashboard นี้ดึงข้อมูลผ่าน Google Sheets Visualization API (gviz/tq) โดยตรง ไม่ต้องใช้ OAuth หรือ API Key — ใช้ได้ฟรี!</div>
+    </div>
+
+    <div class="setup-step">
+      <div><span class="step-no">1</span><span class="step-title">เปิดไฟล์ HTML ด้วย Text Editor (VSCode, Notepad++)</span></div>
+      <div class="step-body">ค้นหาบรรทัดนี้ในไฟล์:<br>
+        <div class="code-block"><span class="highlight-blue">const BRANCH_CONFIG</span> = [
+  {id:<span class="highlight-green">227</span>, short:<span class="highlight-amber">"Paradise Park"</span>, ..., sheetId:<span class="highlight-amber">""</span>},
+  {id:<span class="highlight-green">602</span>, short:<span class="highlight-amber">"Mkt Village HH"</span>, ..., sheetId:<span class="highlight-amber">""</span>},
+  ...</div>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div><span class="step-no">2</span><span class="step-title">หา Sheet ID ของแต่ละสาขา</span></div>
+      <div class="step-body">เปิด Google Sheet ของสาขานั้น → ดูที่ URL ในบราวเซอร์:<br>
+        <div class="code-block">https://docs.google.com/spreadsheets/d/<span class="highlight-amber">1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms</span>/edit
+                                                             ↑ คือ Sheet ID</div>
+        คัดลอกส่วนที่ขีดเส้นใต้ (ระหว่าง /d/ กับ /edit)
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div><span class="step-no">3</span><span class="step-title">ตั้งค่า Sheet เป็น "Anyone with the link can view"</span></div>
+      <div class="step-body">ใน Google Sheet → Share → Change to Anyone with the link → Viewer<br>
+        <span style="color:#b91c1c;font-weight:600">⚠️ ถ้าไม่ทำขั้นตอนนี้ Dashboard จะโหลดข้อมูลไม่ได้</span>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div><span class="step-no">4</span><span class="step-title">ใส่ Sheet ID ในไฟล์ HTML</span></div>
+      <div class="step-body">แก้ sheetId:"" เป็น sheetId:"[Sheet ID ที่คัดลอกมา]" เช่น:<br>
+        <div class="code-block">{id:<span class="highlight-green">227</span>,  short:<span class="highlight-amber">"Paradise Park"</span>, ..., sheetId:<span class="highlight-amber">"1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms"</span>},
+{id:<span class="highlight-green">602</span>,  short:<span class="highlight-amber">"Mkt Village HH"</span>, ..., sheetId:<span class="highlight-amber">"1AbCdEfGhIjKlMnOpQrStUvWxYz1234567890abcde"</span>},
+{id:<span class="highlight-green">603</span>,  short:<span class="highlight-amber">"Phitsanulok"</span>, ..., sheetId:<span class="highlight-amber">"..."</span>},
+  ... (ทำครบ 42 สาขา)</div>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div><span class="step-no">5</span><span class="step-title">บันทึกไฟล์ และเปิดในบราวเซอร์</span></div>
+      <div class="step-body">บันทึก HTML → เปิดไฟล์ใน Chrome หรือ Edge<br>
+        Dashboard จะสลับจาก <span style="background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:4px;font-weight:700">MOCK DATA</span> เป็น <span style="background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:4px;font-weight:700">LIVE DATA</span> โดยอัตโนมัติ
+      </div>
+    </div>
+
+    <div class="setup-step" style="border-color:#22c55e44;background:#f0fdf4">
+      <div><span class="step-no" style="background:#15803d">✓</span><span class="step-title" style="color:#15803d">โครงสร้าง Google Sheet แต่ละสาขา (ต้องตรงกัน)</span></div>
+      <div class="step-body">
+        <div class="code-block">Row 1: Header (ประทับเวลา | เลือกรุ่น iPhone | ชื่อ | ... | ราคา Battery | ... | COUNT | ...)
+Row 2: Reference row — <span class="highlight-amber">ห้ามลบ</span>
+Row 3+: ข้อมูลจริงของลูกค้าที่จอง
+
+คอลัมน์สำคัญ:
+  <span class="highlight-blue">Col B</span> (index 1)  = เลือกรุ่น iPhone ที่ต้องการเปลี่ยน Battery
+  <span class="highlight-blue">Col J</span> (index 9)  = วันที่เลือกจอง  (2 เม.ย. – 6 เม.ย. 2026)
+  <span class="highlight-blue">Col M</span> (index 12) = ราคา Battery
+  <span class="highlight-blue">Col Q</span> (index 16) = COUNT</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px">
+      <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">📋 รายชื่อ 42 สาขา + Sheet ID ปัจจุบัน</div>
+      <div style="max-height:280px;overflow-y:auto;border:1px solid var(--border);border-radius:8px">
+        <table class="branch-id-tbl">
+          <thead><tr><th>#</th><th>Branch ID</th><th>Short Name</th><th>ชื่อเต็ม</th><th>AM</th><th>Sheet ID (ปัจจุบัน)</th></tr></thead>
+          <tbody>${branchRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 14px">
+      <div style="font-size:12px;color:#1e40af;font-weight:700;margin-bottom:6px">💡 Tips</div>
+      <ul style="font-size:12px;color:#1e40af;line-height:2;padding-left:18px">
+        <li>สาขาไหนยังไม่มี Sheet ทิ้ง sheetId:"" ไว้ได้ — Dashboard จะข้ามและยังทำงานปกติ</li>
+        <li>Auto-refresh ทำงาน <strong>10:00–21:00 น.</strong> เท่านั้น (ทุก 5 นาที)</li>
+        <li>กด <strong>Refresh Now</strong> เพื่อ reload ข้อมูลได้ตลอดเวลา</li>
+        <li>Export CSV ใน Popup จะดึงข้อมูลตาม AM Filter ที่เลือกอยู่</li>
+      </ul>
+    </div>
+  `;
+}
+
+// ================================================================
+//  INIT
+// ================================================================
+window.addEventListener('DOMContentLoaded',()=>{
+  allData = generateMockData();
+  renderAll(allData);
+  startCountdown();
+
+  // Try live if sheets configured
+  const configured = BRANCH_CONFIG.filter(b=>b.sheetId&&b.sheetId.trim());
+  if(configured.length>0){
+    document.getElementById('mockWatermark').style.display='none';
+    triggerRefresh();
+  }
+});
+</script>
+</body>
+</html>
